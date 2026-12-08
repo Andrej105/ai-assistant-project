@@ -1,10 +1,10 @@
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from app.config import settings
 
 
-
-from app.ai import embeddings
+from app.ai import embedding
 
 
 class Base(DeclarativeBase):

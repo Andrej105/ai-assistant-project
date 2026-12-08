@@ -1,20 +1,17 @@
 import os
 from functools import cache
 
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.chat_models import BaseChatModel, init_chat_model
 
-
-CHAT_MODEL = os.getenv(
-    "CHAT_MODEL",
-    "gemini-3.5-flash-lite",
-)
+from app.config import settings
 
 
 @cache
-def get_llm() -> ChatGoogleGenerativeAI:
-    return ChatGoogleGenerativeAI(
-        model=CHAT_MODEL,
-        google_api_key=os.environ["GEMINI_API_KEY"],
+def get_llm() -> BaseChatModel:
+    return init_chat_model(
+        model=settings.chat_model,
+        model_provider=settings.chat_model_provider,
+        api_key=settings.chat_model_api_key,
         timeout=20,
         max_retries=0,
     )

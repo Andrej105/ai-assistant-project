@@ -1,12 +1,14 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.language_models import BaseChatModel
+from sqlalchemy.orm import Session
 
-from main import answer
+from app.ai.llm import get_llm
+from app.db.session import get_db
 from app.schemas.ask import ChatRequest, ChatResponse
-from app.services.llm import get_llm
-
+from app.services.chat import answer
+from langchain_core.language_models import BaseChatModel
 
 router = APIRouter()
 
@@ -15,11 +17,16 @@ router = APIRouter()
 def ask(
     payload: ChatRequest,
     llm: Annotated[
-        ChatGoogleGenerativeAI,
+        BaseChatModel,
         Depends(get_llm),
+    ],
+    db: Annotated[
+        Session,
+        Depends(get_db),
     ],
 ) -> ChatResponse:
     result = answer(
+        db=db,
         question=payload.question,
         llm=llm,
     )
