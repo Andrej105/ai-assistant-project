@@ -1,20 +1,26 @@
-from langchain_core.output_parsers import StrOutputParser
-from langchain_google_genai import ChatGoogleGenerativeAI
-from sqlalchemy.orm import Session
 from langchain_core.language_models import BaseChatModel
+from langchain_core.prompts import ChatPromptTemplate
+
+from sqlalchemy.orm import Session
 
 from app.ai.prompts import SYSTEM_PROMPT
+from app.schemas.ask import ChatResponse
 from app.services.knowledge import get_context
- 
-from langchain_core.prompts import ChatPromptTemplate
 
 
 def answer(
     db: Session,
     question: str,
     llm: BaseChatModel,
-):
+) -> ChatResponse:
     context = get_context(db, question)
+
+    if not context:
+        return ChatResponse(
+            answer="В базе знаний нет информации для ответа.",
+            source_ids=[],
+            needs_human_support=False,
+        )
 
     prompt = ChatPromptTemplate.from_messages(
         [
@@ -26,7 +32,9 @@ def answer(
         ]
     )
 
-    chain = prompt | llm | StrOutputParser()
+    structured_llm = llm.with_structured_output(ChatResponse)
+
+    chain = prompt | structured_llm
 
     return chain.invoke(
         {
@@ -34,4 +42,3 @@ def answer(
             "question": question,
         }
     )
-

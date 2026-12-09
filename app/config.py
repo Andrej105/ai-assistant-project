@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     chat_model_provider: str = "google_genai"
     embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 768
+    max_distance: float = 0.25
 
     model_config = SettingsConfigDict(
         env_file=".env",
